@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d18">
+<title>ساعة متجر عبدالرحمن</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;display:flex;align-items:center;
+ justify-content:center;background:radial-gradient(circle at top,#18243b,#080d18 65%);
+ color:#fff;font-family:Arial,sans-serif;text-align:center
+}
+.container{width:100%;max-width:430px;padding:25px}
+h2{font-size:23px;margin-bottom:8px}
+.subtitle{color:#aab7ce;margin-bottom:35px}
+.clock{
+ width:min(78vw,310px);height:min(78vw,310px);
+ margin:auto;border-radius:50%;position:relative;
+ background:radial-gradient(circle,#17243b,#0b1221);
+ border:7px solid #d5b66a;
+ box-shadow:0 0 35px #d5b66a44,inset 0 0 25px #000;
+}
+.number{
+ position:absolute;width:100%;height:100%;left:0;top:0;
+ font-size:23px;font-weight:bold;color:#f5d98d;
+}
+.number span{
+ position:absolute;left:50%;top:50%;
+ transform:translate(-50%,-50%);
+}
+.hand{
+ position:absolute;left:50%;bottom:50%;
+ transform-origin:50% 100%;border-radius:10px;
+}
+.hour{height:25%;width:7px;background:#fff;z-index:3}
+.minute{height:34%;width:5px;background:#e5c477;z-index:4}
+.second{height:39%;width:2px;background:#f05b5b;z-index:5}
+.center{
+ position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:15px;height:15px;border-radius:50%;
+ background:#f5d98d;z-index:6;border:3px solid #fff
+}
+.digital{font-size:38px;font-weight:bold;margin-top:30px;letter-spacing:2px}
+.period{color:#f5d98d;font-size:18px;margin-top:8px}
+.date{color:#aab7ce;margin-top:13px;font-size:15px}
+.footer{color:#687891;font-size:12px;margin-top:35px}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>🛍️ متجر عبدالرحمن</h2>
+<div class="subtitle">الساعة والتوقيت المحلي</div>
+<div class="clock" id="clock">
+<div id="numbers"></div>
+<div class="hand hour" id="hour"></div>
+<div class="hand minute" id="minute"></div>
+<div class="hand second" id="second"></div>
+<div class="center"></div>
+</div>
+<div class="digital" id="digital">--:--:--</div>
+<div class="period" id="period"></div>
+<div class="date" id="date"></div>
+<div class="footer">🇸🇾 توقيت الرقة - سوريا</div>
+</div>
+<script>
+const numbers=document.getElementById('numbers');
+for(let i=1;i<=12;i++){
+ const angle=i*30*Math.PI/180;
+ const x=50+39*Math.sin(angle);
+ const y=50-39*Math.cos(angle);
+ const el=document.createElement('div');
+ el.className='number';
+ el.innerHTML=`<span style="left:${x}%;top:${y}%">${i}</span>`;
+ numbers.appendChild(el);
+}
+function update(){
+ const now=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Damascus'}));
+ const h=now.getHours(),m=now.getMinutes(),s=now.getSeconds();
+ document.getElementById('hour').style.transform=`translateX(-50%) rotate(${(h%12)*30+m*.5}deg)`;
+ document.getElementById('minute').style.transform=`translateX(-50%) rotate(${m*6+s*.1}deg)`;
+ document.getElementById('second').style.transform=`translateX(-50%) rotate(${s*6}deg)`;
+ document.getElementById('digital').textContent=
+ `${(h%12||12).toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+ document.getElementById('period').textContent=h<12?'☀️ صباحاً':'🌙 مساءً';
+ document.getElementById('date').textContent=now.toLocaleDateString('ar-SY',{
+ weekday:'long',year:'numeric',month:'long',day:'numeric'
+ });
+}
+update();setInterval(update,1000);
+</script>
+</body>
+</html>
