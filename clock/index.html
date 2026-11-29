@@ -76,14 +76,8 @@ for(let i=1;i<=12;i++){
  numbers.appendChild(el);
 }
 function update(){
- const now = new Date();
- const parts = new Intl.DateTimeFormat('en-GB',{
-  timeZone:'Asia/Damascus',
-  hour:'2-digit',minute:'2-digit',second:'2-digit',
-  hourCycle:'h23'
- }).formatToParts(now);
- const get = key => Number(parts.find(p => p.type === key).value);
- const h=get('hour'),m=get('minute'),sec=get('second');
+ const now = new Date(Date.now() + 3*60*60*1000);
+ const h=now.getUTCHours(),m=now.getUTCMinutes(),sec=now.getUTCSeconds();
 
  document.getElementById('hour').style.transform=`translateX(-50%) rotate(${(h%12)*30+m*.5}deg)`;
  document.getElementById('minute').style.transform=`translateX(-50%) rotate(${m*6+sec*.1}deg)`;
@@ -93,8 +87,7 @@ function update(){
  `${(h%12||12).toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${sec.toString().padStart(2,'0')}`;
  document.getElementById('period').textContent=h<12?'☀️ صباحاً':'🌙 مساءً';
  document.getElementById('date').textContent=new Intl.DateTimeFormat('ar-SY',{
-  timeZone:'Asia/Damascus',
-  weekday:'long',year:'numeric',month:'long',day:'numeric'
+  timeZone:'UTC',weekday:'long',year:'numeric',month:'long',day:'numeric'
  }).format(now);
 }
 update();setInterval(update,1000);
