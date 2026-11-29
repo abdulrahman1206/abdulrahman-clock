@@ -51,7 +51,7 @@ h2{font-size:23px;margin-bottom:8px}
 <body>
 <div class="container">
 <h2>🛍️ متجر عبدالرحمن</h2>
-<div class="subtitle">الساعة والتوقيت المحلي</div>
+<div class="subtitle">توقيت الرقة - سوريا</div>
 <div class="clock" id="clock">
 <div id="numbers"></div>
 <div class="hand hour" id="hour"></div>
@@ -62,7 +62,7 @@ h2{font-size:23px;margin-bottom:8px}
 <div class="digital" id="digital">--:--:--</div>
 <div class="period" id="period"></div>
 <div class="date" id="date"></div>
-<div class="footer">🇸🇾 توقيت الرقة - سوريا</div>
+<div class="footer">🇸🇾 الرقة - سوريا</div>
 </div>
 <script>
 const numbers=document.getElementById('numbers');
@@ -76,17 +76,26 @@ for(let i=1;i<=12;i++){
  numbers.appendChild(el);
 }
 function update(){
- const now=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Damascus'}));
- const h=now.getHours(),m=now.getMinutes(),s=now.getSeconds();
+ const now = new Date();
+ const parts = new Intl.DateTimeFormat('en-GB',{
+  timeZone:'Asia/Damascus',
+  hour:'2-digit',minute:'2-digit',second:'2-digit',
+  hourCycle:'h23'
+ }).formatToParts(now);
+ const get = key => Number(parts.find(p => p.type === key).value);
+ const h=get('hour'),m=get('minute'),sec=get('second');
+
  document.getElementById('hour').style.transform=`translateX(-50%) rotate(${(h%12)*30+m*.5}deg)`;
- document.getElementById('minute').style.transform=`translateX(-50%) rotate(${m*6+s*.1}deg)`;
- document.getElementById('second').style.transform=`translateX(-50%) rotate(${s*6}deg)`;
+ document.getElementById('minute').style.transform=`translateX(-50%) rotate(${m*6+sec*.1}deg)`;
+ document.getElementById('second').style.transform=`translateX(-50%) rotate(${sec*6}deg)`;
+
  document.getElementById('digital').textContent=
- `${(h%12||12).toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+ `${(h%12||12).toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${sec.toString().padStart(2,'0')}`;
  document.getElementById('period').textContent=h<12?'☀️ صباحاً':'🌙 مساءً';
- document.getElementById('date').textContent=now.toLocaleDateString('ar-SY',{
- weekday:'long',year:'numeric',month:'long',day:'numeric'
- });
+ document.getElementById('date').textContent=new Intl.DateTimeFormat('ar-SY',{
+  timeZone:'Asia/Damascus',
+  weekday:'long',year:'numeric',month:'long',day:'numeric'
+ }).format(now);
 }
 update();setInterval(update,1000);
 </script>
