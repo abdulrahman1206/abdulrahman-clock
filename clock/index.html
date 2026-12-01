@@ -12,7 +12,7 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#24334b
 .page{width:min(100%,480px);margin:0 auto;overflow:hidden}
 .hero{width:100%;aspect-ratio:1145/620;background-image:linear-gradient(180deg,transparent 65%,rgba(4,10,20,.24)),url('raqqa_clock_hero.jpg');background-size:cover;background-position:center 43%;border-bottom:2px solid #c99d45;box-shadow:0 10px 30px #0008}
 .content{padding:0 15px}
-.clock-panel{position:relative;margin:-2px auto 16px;padding:17px 12px 13px;border:1px solid #e6bd62;border-radius:22px;background:linear-gradient(145deg,rgba(8,20,39,.97),rgba(3,9,20,.98));box-shadow:0 0 0 3px #d9ad5140,0 12px 30px #0008,inset 0 0 24px #d5a84918}
+.clock-panel{position:relative;margin:10px auto 14px;padding:10px 10px 9px;border:1px solid #e6bd62;border-radius:22px;background:linear-gradient(145deg,rgba(8,20,39,.97),rgba(3,9,20,.98));box-shadow:0 0 0 3px #d9ad5140,0 12px 30px #0008,inset 0 0 24px #d5a84918}
 .clock-panel:before{content:'✦';position:absolute;top:-13px;left:50%;transform:translateX(-50%);color:var(--gold2);background:#091326;padding:0 12px;font-size:19px}
 .digital{font-size:clamp(42px,12vw,58px);font-weight:800;letter-spacing:2px;line-height:1.12;color:#fff;text-shadow:0 0 15px #d9b45a77;font-variant-numeric:tabular-nums;direction:ltr}
 .period{margin-top:7px;color:var(--gold2);font-size:17px;font-weight:bold}
@@ -53,11 +53,12 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#24334b
   </div>
 </main>
 <script>
-const TZ='Asia/Damascus';
+const CLOCK_TZ='Europe/Istanbul';
+const PRAYER_TZ='Asia/Damascus';
 const LAT=35.95283, LON=39.00788;
 const prayerNames=['Fajr','Dhuhr','Asr','Maghrib','Isha'];
 let prayerMinutes={};
-const parts=(date,opts)=>Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:TZ,...opts}).formatToParts(date).map(p=>[p.type,p.value]));
+const parts=(date,opts,tz=CLOCK_TZ)=>Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:tz,...opts}).formatToParts(date).map(p=>[p.type,p.value]));
 function updateClock(){
   const now=new Date();
   const p=parts(now,{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
@@ -80,12 +81,12 @@ function highlightPrayer(nowMinutes){
   for(const name of prayerNames){if(prayerMinutes[name]!=null&&prayerMinutes[name]>nowMinutes){next=name;break;}}
   document.querySelectorAll('.prayer').forEach(card=>card.classList.toggle('active',card.dataset.name===next));
 }
-function dateForApi(){const p=parts(new Date(),{day:'2-digit',month:'2-digit',year:'numeric'});return `${p.day}-${p.month}-${p.year}`;}
+function dateForApi(){const p=parts(new Date(),{day:'2-digit',month:'2-digit',year:'numeric'},PRAYER_TZ);return `${p.day}-${p.month}-${p.year}`;}
 async function loadPrayerTimes(){
   const status=document.getElementById('status');
   try{
     const date=dateForApi();
-    const url='https://api.aladhan.com/v1/timings/'+date+'?latitude='+LAT+'&longitude='+LON+'&method=3&school=0&timezonestring='+encodeURIComponent(TZ);
+    const url='https://api.aladhan.com/v1/timings/'+date+'?latitude='+LAT+'&longitude='+LON+'&method=3&school=0&timezonestring='+encodeURIComponent(PRAYER_TZ);
     const response=await fetch(url,{cache:'no-store'});
     if(!response.ok)throw new Error('network');
     const payload=await response.json();
