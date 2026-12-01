@@ -71,7 +71,7 @@ function updateClock(){
   else if(h>=14&&h<17)period='🌇 عصراً';
   else if(h>=17&&h<19)period='🌅 مغرباً';
   document.getElementById('period').textContent=period;
-  document.getElementById('date').textContent=new Intl.DateTimeFormat('ar-SY',{timeZone:TZ,weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(now);
+  document.getElementById('date').textContent=new Intl.DateTimeFormat('ar-SY',{timeZone:CLOCK_TZ,weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(now);
   highlightPrayer(h*60+m);
 }
 function toMinutes(value){const [h,m]=value.split(':').map(Number);return h*60+m;}
