@@ -85,7 +85,13 @@ function update(){
 
  document.getElementById('digital').textContent=
  `${(h%12||12).toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${sec.toString().padStart(2,'0')}`;
- document.getElementById('period').textContent=h<12?'☀️ صباحاً':'🌙 مساءً';
+ let period;
+ if(h>=5 && h<11) period='☀️ صباحاً';
+ else if(h>=11 && h<14) period='🌤️ ظهراً';
+ else if(h>=14 && h<17) period='🌇 عصراً';
+ else if(h>=17 && h<19) period='🌅 مغرباً';
+ else period='🌙 عشاءً';
+ document.getElementById('period').textContent=period;
  document.getElementById('date').textContent=new Intl.DateTimeFormat('ar-SY',{
   timeZone:'UTC',weekday:'long',year:'numeric',month:'long',day:'numeric'
  }).format(now);
