@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080d18">
+<title>ساعة متجر عبدالرحمن</title>
+<style>
+:root{--gold:#e8c36c;--gold2:#ffdf91;--navy:#071326;--panel:#09172b;--muted:#b9c5d8}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#24334b 0,#080d18 58%,#040812 100%);color:#fff;font-family:Arial,Tahoma,sans-serif;text-align:center;padding:0 0 28px}
+.page{width:min(100%,480px);margin:0 auto;overflow:hidden}
+.hero{width:100%;aspect-ratio:1145/800;background-image:linear-gradient(180deg,transparent 65%,rgba(4,10,20,.24)),url('background.png');background-size:cover;background-position:center 43%;border-bottom:2px solid #c99d45;box-shadow:0 10px 30px #0008}
+.content{padding:0 15px}
+.clock-panel{position:relative;margin:0px auto 12px;padding:6px 8px 5px;border:1px solid #e6bd62;border-radius:22px;background:linear-gradient(145deg,rgba(8,20,39,.97),rgba(3,9,20,.98));box-shadow:0 0 0 3px #d9ad5140,0 12px 30px #0008,inset 0 0 24px #d5a84918}
+.clock-panel:before{content:'✦';position:absolute;top:-13px;left:50%;transform:translateX(-50%);color:var(--gold2);background:#091326;padding:0 12px;font-size:19px}
+.digital{font-size:clamp(34px,9vw,44px);font-weight:800;letter-spacing:2px;line-height:1.12;color:#fff;text-shadow:0 0 15px #d9b45a77;font-variant-numeric:tabular-nums;direction:ltr}
+.period{margin-top:3px;color:var(--gold2);font-size:14px;font-weight:bold}
+.date{margin-top:4px;color:var(--muted);font-size:12px}
+.section-title{display:flex;align-items:center;justify-content:center;gap:10px;margin:20px 0 12px;color:var(--gold2);font-size:19px;font-weight:bold;text-shadow:0 1px 8px #d7a94c66}
+.section-title:before,.section-title:after{content:'';height:1px;flex:1;max-width:55px;background:linear-gradient(90deg,transparent,var(--gold))}
+.section-title:after{transform:scaleX(-1)}
+.prayers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;direction:rtl}
+.prayer{min-width:0;padding:13px 3px 12px;border:1px solid #bd9144;border-radius:17px 17px 12px 12px;background:linear-gradient(160deg,#10213a,#050c19);box-shadow:inset 0 0 14px #d8a94b12,0 5px 12px #0007}
+.prayer.active{border:1.5px solid #ffd36d;box-shadow:0 0 15px #eab94b66,inset 0 0 18px #eab94b24;background:linear-gradient(160deg,#4b3517,#0b1425)}
+.prayer .symbol{font-size:21px;line-height:1.2;margin-bottom:8px}
+.prayer .name{font-size:clamp(12px,3.4vw,15px);font-weight:bold;color:#fff;white-space:nowrap}
+.prayer .time{margin-top:8px;font-size:clamp(13px,3.8vw,17px);font-weight:800;color:var(--gold2);direction:ltr;font-variant-numeric:tabular-nums;white-space:nowrap}
+.status{min-height:20px;margin:10px 0 0;color:#aebbd0;font-size:12px}
+.footer{margin:19px 0 0;padding:12px;border:1px solid #9f783b;border-radius:18px;background:#071326d9;color:#e8c36c;font-size:14px;box-shadow:0 5px 18px #0006}
+@media(max-width:360px){.content{padding:0 9px}.prayers{gap:4px}.prayer{padding-inline:1px}.prayer .symbol{font-size:18px}.prayer .name{font-size:11px}.prayer .time{font-size:12px}}
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="hero" role="img" aria-label="متجر عبدالرحمن على ضفاف الفرات في الرقة"></div>
+  <div class="content">
+    <section class="clock-panel" aria-label="الساعة الحالية">
+      <div class="digital" id="digital">--:--:--</div>
+      <div class="period" id="period">توقيت الرقة - سوريا</div>
+      <div class="date" id="date">جارٍ تحميل التاريخ...</div>
+    </section>
+    <div class="section-title">🕌 مواقيت الصلاة اليوم</div>
+    <section class="prayers" id="prayers">
+      <div class="prayer" data-name="Fajr"><div class="symbol">🌅</div><div class="name">الفجر</div><div class="time">--:--</div></div>
+      <div class="prayer" data-name="Dhuhr"><div class="symbol">☀️</div><div class="name">الظهر</div><div class="time">--:--</div></div>
+      <div class="prayer" data-name="Asr"><div class="symbol">🌤️</div><div class="name">العصر</div><div class="time">--:--</div></div>
+      <div class="prayer" data-name="Maghrib"><div class="symbol">🌇</div><div class="name">المغرب</div><div class="time">--:--</div></div>
+      <div class="prayer" data-name="Isha"><div class="symbol">🌙</div><div class="name">العشاء</div><div class="time">--:--</div></div>
+    </section>
+    <div class="status" id="status">يتم جلب مواقيت الصلاة للرقة...</div>
+      <div class="footer">🇸🇾 الرقة - سوريا <span style="color:#80612e;padding:0 9px">|</span> اللهم تقبّل منا</div>
+  </div>
+</main>
+<script>
+const CLOCK_TZ='Europe/Istanbul';
+const PRAYER_TZ='Asia/Damascus';
+const LAT=35.95283, LON=39.00788;
+const prayerNames=['Fajr','Dhuhr','Asr','Maghrib','Isha'];
+let prayerMinutes={};
+const parts=(date,opts,tz=CLOCK_TZ)=>Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:tz,...opts}).formatToParts(date).map(p=>[p.type,p.value]));
+function updateClock(){
+  const now=new Date();
+  const p=parts(now,{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+  const h=Number(p.hour),m=Number(p.minute),s=Number(p.second);
+  const shownHour=h%12||12;
+  document.getElementById('digital').textContent=`${String(shownHour).padStart(2,'0')}:${p.minute}:${p.second}`;
+  let period='🌙 مساءً';
+  if(h>=5&&h<11)period='☀️ صباحاً';
+  else if(h>=11&&h<14)period='🌤️ ظهراً';
+  else if(h>=14&&h<17)period='🌇 عصراً';
+  else if(h>=17&&h<19)period='🌅 مغرباً';
+  document.getElementById('period').textContent=period;
+  document.getElementById('date').textContent=new Intl.DateTimeFormat('ar-SY',{timeZone:CLOCK_TZ,weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(now);
+  highlightPrayer(h*60+m);
+}
+function toMinutes(value){const [h,m]=value.split(':').map(Number);return h*60+m;}
+function to12Hour(value){const [h,m]=value.split(':').map(Number);return `${h%12||12}:${String(m).padStart(2,'0')}`;}
+function highlightPrayer(nowMinutes){
+  let next=null;
+  for(const name of prayerNames){if(prayerMinutes[name]!=null&&prayerMinutes[name]>nowMinutes){next=name;break;}}
+  document.querySelectorAll('.prayer').forEach(card=>card.classList.toggle('active',card.dataset.name===next));
+}
+function dateForApi(){const p=parts(new Date(),{day:'2-digit',month:'2-digit',year:'numeric'},PRAYER_TZ);return `${p.day}-${p.month}-${p.year}`;}
+async function loadPrayerTimes(){
+  const status=document.getElementById('status');
+  try{
+    const date=dateForApi();
+    const url='https://'+'api.aladhan.com/v1/timings/'+date+'?latitude='+LAT+'&longitude='+LON+'&method=3&school=0&timezonestring='+encodeURIComponent(PRAYER_TZ);
+    const response=await fetch(url,{cache:'no-store'});
+    if(!response.ok)throw new Error('network');
+    const payload=await response.json();
+    if(payload.code!==200)throw new Error('api');
+    const timings=payload.data.timings;
+    prayerMinutes={};
+    for(const name of prayerNames){
+      const raw=String(timings[name]||'').slice(0,5);
+      if(!/^\d{2}:\d{2}$/.test(raw))throw new Error('time');
+      prayerMinutes[name]=toMinutes(raw);
+      const card=document.querySelector(`.prayer[data-name="${name}"] .time`);
+      card.textContent=to12Hour(raw);
+    }
+    status.textContent='توقيت الرقة - سوريا · تتجدد المواقيت تلقائياً';
+    updateClock();
+  }catch(error){
+    status.textContent='تعذّر تحديث المواقيت حالياً، سنحاول مرة أخرى';
+  }
+}
+updateClock();
+setInterval(updateClock,1000);
+loadPrayerTimes();
+setInterval(loadPrayerTimes,30*60*1000);
+</script>
+</body>
+</html>
